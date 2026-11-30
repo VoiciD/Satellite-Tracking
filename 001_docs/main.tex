@@ -1,0 +1,117 @@
+
+\documentclass[a4paper,12pt]{article}
+
+% Pakete für Zeichencodierung und Spracheinstellungen
+\usepackage[utf8]{inputenc}    % UTF-8 Zeichenkodierung
+\usepackage[T1]{fontenc}       % Korrekte Darstellung von Umlauten
+\usepackage[english]{babel}    % Deutsche Spracheinstellungen
+\usepackage{amsmath}
+% Pakete für Layout und Formatierung
+\usepackage{graphicx}          % Einbindung von Bildern
+\usepackage{geometry}          % Anpassung der Seitenränder
+\usepackage{float}             % Exakte Positionierung von Abbildungen
+\usepackage{fancyhdr}          % Anpassung von Kopf- und Fußzeilen
+\usepackage{titlesec}          % Anpassung der Überschriftenformatierung
+\usepackage{tocloft}           % Anpassung des Inhaltsverzeichnisses
+\usepackage{tabularx}
+%\usepackage{cite}
+\usepackage{gensymb}
+\usepackage{csquotes}
+\usepackage{array}
+\usepackage{float}   % für [H]
+\usepackage{booktabs}
+\usepackage{siunitx}   % optional
+
+% Paket für das Literaturverzeichnis
+\usepackage[backend=biber, style=ieee]{biblatex} % IEEE-Zitierstil mit Biber als Backend
+\addbibresource{Quellen.bib}       % Einbindung der Literaturdatenbank
+
+% Paket zur Nutzung der letzten Seitenzahl
+\usepackage{lastpage} % Ermöglicht „Seite X von Y“-Format
+
+% Für Source code im anhang
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,  % Style of the font that is used for the code
+  backgroundcolor=\color{gray!10},    % Background color
+  keywordstyle=\color{red!75!black},  % Keyword style
+  stringstyle=\color{green!40!black}, % String style
+  commentstyle=\color{blue!30!black}, % Comment style
+  numbers=left,                       % Add line numbers on the left side
+  numbersep=5pt,                      % Decrease distance between line numbers and code
+  numberstyle=\tiny,                  % Line number style
+  breaklines=true,                    % Line break automatically
+  literate={–}{{--}}1
+}
+
+
+
+
+
+% Seitenlayout
+\geometry{
+  top=2cm,    % Abstand zum oberen Rand
+  bottom=3cm, % Abstand zum unteren Rand
+  left=2.5cm, % Abstand zum linken Rand
+  right=2.5cm % Abstand zum rechten Rand
+}
+
+% Kein Absatzeinzug
+\setlength\parindent{0pt}
+
+% Kopf- und Fußzeilen
+\setlength\headheight{26pt}  % Höhe der Kopfzeile
+\setlength\headsep{35pt}     % Abstand zwischen Kopfzeile und Text
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Daniel Albinger (5183249)\\ Nils Renner (5197659)}
+\chead{Satellite Tracking Lab}
+\rhead{\includegraphics[width=4cm]{Logo_HSB_Hochschule_Bremen.png}}
+\cfoot{} % Keine Seitenzahl auf Titelseite und Inhaltsverzeichnis
+
+\begin{document}
+
+% Titelseite
+
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.6\textwidth]{Logo_HSB_Hochschule_Bremen.png}\\[1cm]
+    {\scshape\LARGE Hochschule Bremen\\}
+    {\scshape\Large Fakultät 4: Elektrotechnik und Informatik\\[1.5cm]}
+    {\huge\bfseries Satellite Tracking Lab\\[0.5cm]}
+    {\vspace{20mm}}
+    {\Large\bfseries Tracking and recieving the CUBBEL-2 satellite\\[0.5cm]}
+    {\Large\bfseries Daniel Albinger (5183249)\\ Nils Renner () \\[2cm]}
+    {\Large\bfseries Supervisor\\[0.5cm]}
+    \begin{tabular}{l}
+   Prof. S. Peik
+    \end{tabular}\\[2cm]
+    {\Large\bfseries Abgabe: Datum}\\[2cm]
+    \vfill
+\end{titlepage}
+
+
+\newpage
+
+% Inhaltsverzeichnis ohne Seitenzahl
+\pagenumbering{gobble}  % Keine Seitenzahl auf Inhaltsverzeichnis
+\tableofcontents
+
+\newpage  
+
+% Seitenzahlen beginnen hier im Format „Seite X von Y“
+\pagenumbering{arabic}  
+\setcounter{page}{1}  
+\cfoot{Seite \thepage\ von \pageref{LastPage}}
+
+\include{lab_part_1}
+
+\newpage
+\section{Appendix}
+\printbibliography
+\section*{Source code}
+\include{sourcecode}
+
+
+\end{document}

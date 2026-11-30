@@ -1,0 +1,183 @@
+\section{Verification and observation oppertunities}
+The objective of the first lab part is to calculate the satellite path and the possible
+observation windows for the ground station of the HSB.\newline
+The satellite assigend to us is the CUBEBEL-2 with the NOARD-ID 57175. CubeBel-2 is an amateur radio 
+satellite and was developed by a students and scientiests of the belarusian state university. It is 3U
+CubeSat and part of its payload are two transmitters.\cite{satnogs_cubebel2}\newline
+
+\subsection{Checking the orbit status and transmitters of the CUBEBEL-2 Satellite}
+Before the orbital path of CubeBel-2 is calculated, it is advised to check the transmitters and orbital
+status of the satellite and obtain a valid dataset for the satellite. To check if CubeBel-2 is still in 
+orbit and it's transmitters are still woperating, the website n2yo.com can be used. 
+\begin{figure}[H]
+    \begin{center}
+       \includegraphics[width=0.75\textwidth]{pictures/cubebel2-active.png} 
+       \caption{Searching CubeBel-2 on N2YO reveals, that the satellite is still in orbit and 
+       the transmitters are working.\cite{n2yo_cubebel2}}
+       \label{fig:cubebel-2-active}
+    \end{center}
+\end{figure}
+The figure \ref{fig:cubebel-2-active} shows, that CubeBel-2 is still in orbit and the transmitters are
+operating. The first transmitter operates its downlink at $436.990\,\text{MHz}$ with a FSK modulation. The
+second transmitter operates in the S-Band, with the downlink being at $2425.00\,\text{MHz}$. The S-Band
+transmitter uses a frequency modulation (FM).\cite{satnogs_cubebel2}\cite{n2yo_cubebel2}
+
+\subsection{Obtaining a valid Dataset for CubeBel-2}
+To calculate the sub-satellite point of CubeBel-2, the TLE data of that satellite is needed.
+The TLE (Two Line Element) is a dataset of orbital elements, which describe the orbit of an eart satellite. 
+Because Celestrak was done the day this report was made, the TLE Data for CubeBel-2 provided by N2YO.com is used
+for all the following calculations.
+\begin{table}[H]
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \newcolumntype{C}{>{\centering\arraybackslash}X}
+    \begin{tabularx}{\textwidth}{*{8}{C}}
+        1 & 57175U & 23091K & 26330.28205779 & .00006848 & 00000-0 & 21904-3 0 & 99991 \\
+        2 & 57175 & 97.4856 & 35.1709 & 0007424 & 258.5063 & 101.5346 & 15.32729046189105
+    \end{tabularx}
+    \caption{TLE Data for CubeBel-2 provided by N2YO.com\cite{n2yo_cubebel2}}
+    \label{tab:TLE-Data}
+\end{table}
+With the TLE-Data in \ref{tab:TLE-Data}, the orbit and the sub-satellitepoint of CubeBel-2 can be 
+calculated using python and skyfield. The sub-satellitepoint is the point on the earths surface with the same latitude
+and longitude as the satellite in that moment, meaning the sub-satellitepoint is the point on the earths surface direcly
+below the satellite. Calculating multiple sub-satellitepoints and plotting them togehter on a worldmap results in the
+groundtrack of the satellite.
+\begin{figure}[H]
+    \begin{center}
+       \includegraphics[width=0.75\textwidth]{pictures/CubeBel-2 Groundtrack.png} 
+       \caption{Calculated groundtracks of CubeBel-2 on the 7th december 2026 between 8am and 12am }
+       \label{fig:cubebel-2-groundtrack}
+    \end{center}
+\end{figure}
+The figure \ref{fig:cubebel-2-groundtrack} shows the calculated groundtrack of CubeBel-2 for three orbits on 
+december 7th, 2026 between 8am and 12am. The start and end of each orbit is marked with a green point and the
+number of the orbit, with 1 being the first plotted orbit, 2 the second and 3 the last plotted orbit in that time
+window. With the exception of Orbit 1, the orther plotted orbits start and end when the satellite crosses the 
+equator ($0\degree\,\text{latitude}$).\newline
+The city Bremen in germany, where the groundstation used later on is located, is marked with a red star on the map
+in figure \ref{fig:cubebel-2-groundtrack}.\newline
+
+\subsection{Calculating Azimuth, Elevation and Distance for the orbital passes inside the choosen time window}
+The satellite CubeBel-2 is not a geostationary satellite, as it can be seen by its groundtrack in \ref{fig:cubebel-2-groundtrack}. CubeBel-2 is in a sun
+synchronous orbit (sso) and therefore moves around the earth.\cite{isstracker_cubebel2}\newline
+The antenna, which will be used to recieve CubBel-2 later on, at the groundstation is a crossed yagi antenne with a gain 
+of $G_\mathrm{R,dBi}=10-14\,\mathrm{dBi}$. 
+\begin{equation}
+    G = \frac{4\pi\,\text{rad}}{\Theta_\mathrm{BW}\cdot \phi_\mathrm{BW}}
+    \label{eq:Gain-Beamwidth}
+\end{equation}
+The Equation \ref{eq:Gain-Beamwidth} shows, that in order for an antenna to have a high gain $G$, the $3\,\mathrm{dB}$ Beamwidthproduct
+$\Theta_\mathrm{BW}\cdot \phi_\mathrm{BW}$ has to be very small. This means a high gain antenna, has a very small beamwidth and therefore also
+only a small area, where it can recieve a signal. This circumstance requiers the antenna to be pointed directly at the satellite in order
+to recieve its signal and because the satellite moves over the sky, the antenna needs to track the satellite over the span of an 
+observation window.The position of the satellite relativ to an observer on the ground, in this case the groundstation, can be described with the azimuth $A$, elevation $E$
+and distance $R_\mathrm{Sat}$.\newline
+The distance $R_\mathrm{sat}$ is the distance between a satellite and an observer on the ground. It can be calculated with the following
+equation \ref{eq:Distance-satellite-groundstation}.
+\begin{equation}
+    R_\mathrm{sat}=\sqrt{R_\mathrm{E}+r^{2}-2R_\mathrm{E}\cdot r \cdot \cos(\phi) }
+    \label{eq:Distance-satellite-groundstation}
+\end{equation}
+Where:
+\begin{itemize}
+    \item $R_\mathrm{E}=6378\,\mathrm{km}$ is the radius of the earth
+    \item $r$ is distance between the satellite and the center of the eart
+    \item $\cos \phi = \cos(L) \cdot \cos(\varphi) \cdot \cos(l)+\sin(\varphi)\cdot\sin(l)$
+    \item $L=|\psi -\lambda |$ (longitude difference)
+    \item $\psi$: longitude and l: latitude of the observer
+    \item $\lambda$: longitude and $\varphi$ latitude of the subsatellite point
+\end{itemize}
+In this case, the equation \ref{eq:Distance-satellite-groundstation} can be used to calculate the distance between CubeBel-2 and the 
+groundstation in Bremen for every given point of the orbit of CubeBel-2. The distance $R_\mathrm{Sat}$ becomes important later on for other
+calculations, like for the elevation angle $E$ or in the link budget calculation.\newline
+The azimuth describes the horizontal angle between the north direction on the ground and the satellite position. This is the horizontal angle
+of the antenna pointed at CubeBel-2. The azimuth $A$ can be derived from the Table \ref{tab:azimuth}.
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{4cm}|p{4cm}|}
+        Position of the subsatellite point & Azimuth $A$\\
+        \hline
+        South-East & $A=180\degree-a$ \\
+        North-East & $A=a$ \\
+        South-West & $A=180\degree+a$ \\
+        North-West & $A=360\degree-a$ \\
+    \end{tabular}
+        \caption{Azimuth $A$ depending on the position of the satellite reltive to the observer}
+    \label{tab:azimuth}
+\end{table}
+Where $a$ needs to be calucalted seperatly:
+\begin{equation}
+    a = \arcsin\left(\frac{\sin(L)\cdot\cos(\varphi)}{\sqrt{1-\cos^{2}(\phi)}} \right),\phi>0\,\&\, L>0
+\end{equation}
+The elevation $E$ describes the angle between the horizon and the satellite in the sky.
+\begin{equation}
+    E=\arccos\left(\frac{r}{R_\mathrm{sat}}\cdot\sqrt{1-\cos^2(\phi )} \right)
+    \label{eq:elevation}
+\end{equation}
+The calculation for the needed azimuth $A$, elevation $E$ and the distance $R_\mathrm{Sat}$ between CubeBel-2 and the groundstation in Bremen
+for all the orbits inside the choosen time window from 8am to 12am can be done with python and skyfield. For the postition of the groundstation,
+the coordinates lat($l$): 53.0715802269641 and long($\psi$): 8.793446544182066 are determinded with the help of google maps. The sourcecode is in the appendix.
+\begin{figure}[H]
+    \begin{center}
+       \includegraphics[width=0.75\textwidth]{pictures/CubeBel-2 azimuth elevation.png} 
+       \caption{Calculated Azimuth $A$ and Elevation $E$ needed to track CubeBel-2 from the the groundstation on the 7th december 2026 between 8am and 12am }
+       \label{fig:cubebel-2-azimuth-elevation}
+    \end{center}
+\end{figure}
+The figure \ref{fig:cubebel-2-azimuth-elevation} shows the calculated azimuth $A$ (upper plot) and
+the calculated elevation $E$ (lower plot) during all three orbits inside the time window from
+8am to 12 am.\newline
+Important are the passes, where CubeBel-2 has an Elevation over $E=10\degree"$ relativ to the
+groundstation. These points are marked with a vertical green line in both plots. The red vertical
+line marks the point, where the satellite passes the elevation threshold of $E=10\degree"$ again
+and eventually vanishes behind the horizon again. \newline
+Only in two of the three orbis in this time window the satellite passes the elevation threshold, 
+with the second orbit being the most promissing one. Between 09:37:12 and 09:43:12 is CubeBel-2
+visible from the groundstation. CubeBel goes up to an elevation of $E\approx 45\degree$. This pass
+is the most promissing observation window for CubeBel-2. A second possible observation window would be between 
+11:10am and 11:15am. The downside of this path is, that CubeBel-2 peaks only at $E\approx18\degree$, meaning it barely
+goes over the elevation threshold. This observation window is not that desireble, but a second
+oppertunity, if the first observation window is missed by what ever reason.
+\begin{figure}[H]
+    \begin{center}
+       \includegraphics[width=0.75\textwidth]{pictures/CubeBel-2 distance.png} 
+       \caption{Calculated distance $R_\mathrm{Sat}$ between CubeBel-2 and the groundstation for the orbits on the 7th december 2026 between 8am and 12am }
+       \label{fig:cubebel-2-distance}
+    \end{center}
+\end{figure}
+The figure \ref{fig:cubebel-2-distance} shows the distance $R_\mathrm{Sat}$ between CubeBel-2
+and the groundstation inside the choosen time window from 8am to 12am.\newline
+During the fist observation window, marked by the green and red vertical line, the satellite
+comes as close as $R_\mathrm{Sat}=648.43\,\mathrm{km}$ to the station. During the second observation window,
+the lowest distance between the satellite and the groundstation is only $R_\mathrm{Sat}=1199.18\,\mathrm{km}$.
+
+\subsection{Signal Information}
+As mentioned in the beginning, part of the satellites payload are two transmitters. The first
+transmitter operates its downlink at $f_\mathrm{0}=436.99\,\mathrm{MHz}$ with a FSK-Modulation, meaning it is a digital
+transmitter. The second transmitter operates in the S-Band, with its Downling beeing at $f_\mathrm{0}=2425.00\,\mathrm{MHz}$. The second transmitter
+has a frequency modulation.\newline
+Because the satellite is moving, the frequency of the signal shifts. The frequency shift can be expalined with the doppler phenomena. The frequency is
+higher, when the satellite is moving towards the station and lower, when the satellite moves away from the station.
+The shift itself depends on the original frequency $f_\mathrm{0}$, the propagation speed of the signal ($c=3\cdot10^{8}\,\mathrm{\frac{m}{s}}$) and
+the rate at which the distance between the satellite and the groundsation changes $v_\mathrm{R}$.
+\begin{equation}
+    \delta f = -f_\mathrm{0}\frac{v_\mathrm{R}}{c}
+    \label{eq:doppler-shift}
+\end{equation}
+The dopplershift can also be calculated in python using the skyfield libary. Because the antenne at the groundstation is a $70\,\mathrm{cm}$ crossed 
+yagi antenna, the doppler shift for the digital transmitter at $f_\mathrm{0}=436.99\,\mathrm{MHz}$ is of interest.
+\begin{figure}[H]
+    \begin{center}
+       \includegraphics[width=0.75\textwidth]{pictures/cubebel2 dopplershift.png} 
+       \caption{Calculated dopplershift of the transmitter at $f_\mathrm{0}=436.99\,\mathrm{MHz}$ for the passes on the 7th december 2026 between 8am and 12am }
+       \label{fig:cubebel-2-doppler}
+    \end{center}
+\end{figure}
+The figure \ref{fig:cubebel-2-doppler} shows the doppler curve for passes of CubBel-2 near the groundstation. During the first observation window,
+the frequency is first about $\Delta f = 1\,\mathrm{kHz}$ above the orignal carrier frequency of $f_\mathrm{0}=436.99\,\mathrm{MHz}$. During the pass,
+the frequency shifts downwards as the satellites moves close to the station. In the middle of the pass, when the satellite is the closest to the station,
+the frequency is equal to the orignal carrier frequency of $f_\mathrm{0}=436.99\,\mathrm{MHz}$. As the satellites moves away from the ground station,
+the frequency shifts further, until it is around $\Delta f = 1\,\mathrm{kHz}$ below the original frequency at the end of the first observation window.\newline
+During the second observation window, the frequency only shifts from $\Delta f = 750\,\mathrm{Hz}$ to $\Delta f = -750\,\mathrm{Hz}$ around the original carrier frequency.
+This might be explained with the satellite being much further away and therefore a not so high rate in changing distance to the station.
