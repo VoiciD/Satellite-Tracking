@@ -1,0 +1,8 @@
+\babel@toc {english}{}\relax 
+\contentsline {section}{\numberline {1}Introduction}{1}{}%
+\contentsline {section}{\numberline {2}Input Parameters and Data Acquisition}{1}{}%
+\contentsline {section}{\numberline {3}Stage 1: Satellite Transmitter}{2}{}%
+\contentsline {section}{\numberline {4}Stage 2: Free-Space Propagation}{2}{}%
+\contentsline {section}{\numberline {5}Stage 3: Ground Station and Receiver Front-End Cascade}{2}{}%
+\contentsline {section}{\numberline {6}Stage 4: System Noise and Output SNR}{3}{}%
+\contentsline {section}{\numberline {7}Summary and Discussion}{4}{}%

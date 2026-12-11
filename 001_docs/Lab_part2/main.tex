@@ -1,0 +1,264 @@
+\documentclass[a4paper,12pt]{article}
+
+% Pakete für Zeichencodierung und Spracheinstellungen
+\usepackage[utf8]{inputenc}    % UTF-8 Zeichenkodierung
+\usepackage[T1]{fontenc}       % Korrekte Darstellung von Umlauten
+\usepackage[english]{babel}    % Spracheinstellungen
+\usepackage{amsmath}
+% Pakete für Layout und Formatierung
+\usepackage{graphicx}          % Einbindung von Bildern
+\usepackage{geometry}          % Anpassung der Seitenränder
+\usepackage{float}             % Exakte Positionierung von Abbildungen
+\usepackage{fancyhdr}          % Anpassung von Kopf- und Fußzeilen
+\usepackage{titlesec}          % Anpassung der Überschriftenformatierung
+\usepackage{tocloft}           % Anpassung des Inhaltsverzeichnisses
+\usepackage{tabularx}
+%\usepackage{cite}
+\usepackage{gensymb}
+\usepackage{csquotes}
+\usepackage{array}
+\usepackage{float}   % für [H]
+\usepackage{booktabs}
+\usepackage{siunitx}   % optional
+
+% Paket für das Literaturverzeichnis
+\usepackage[backend=biber, style=ieee]{biblatex} % IEEE-Zitierstil mit Biber als Backend
+\addbibresource{Quellen.bib}       % Einbindung der Literaturdatenbank
+
+% Paket zur Nutzung der letzten Seitenzahl
+\usepackage{lastpage} % Ermöglicht „Seite X von Y“-Format
+
+% Für Source code im anhang
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,  % Style of the font that is used for the code
+  backgroundcolor=\color{gray!10},    % Background color
+  keywordstyle=\color{red!75!black},  % Keyword style
+  stringstyle=\color{green!40!black}, % String style
+  commentstyle=\color{blue!30!black}, % Comment style
+  numbers=left,                       % Add line numbers on the left side
+  numbersep=5pt,                      % Decrease distance between line numbers and code
+  numberstyle=\tiny,                  % Line number style
+  breaklines=true,                    % Line break automatically
+  literate={–}{{--}}1
+}
+
+% Seitenlayout
+\geometry{
+  top=2cm,    % Abstand zum oberen Rand
+  bottom=3cm, % Abstand zum unteren Rand
+  left=2.5cm, % Abstand zum linken Rand
+  right=2.5cm % Abstand zum rechten Rand
+}
+
+% Kein Absatzeinzug
+\setlength\parindent{0pt}
+
+% Kopf- und Fußzeilen
+\setlength\headheight{26pt}  % Höhe der Kopfzeile
+\setlength\headsep{35pt}     % Abstand zwischen Kopfzeile und Text
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Daniel Albinger (5183249)\\ Nils Renner (5197659)}
+\chead{Satellite Tracking Lab}
+\rhead{\includegraphics[width=4cm]{Logo_HSB_Hochschule_Bremen.png}}
+\cfoot{} % Keine Seitenzahl auf Titelseite und Inhaltsverzeichnis
+
+\begin{document}
+
+% Titelseite
+
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.6\textwidth]{Logo_HSB_Hochschule_Bremen.png}\\[1cm]
+    {\scshape\LARGE Hochschule Bremen\\}
+    {\scshape\Large Fakultät 4: Elektrotechnik und Informatik\\[1.5cm]}
+    {\huge\bfseries Satellite Tracking Lab\\[0.5cm]}
+    {\vspace{20mm}}
+    {\Large\bfseries Downlink Link Budget Analysis for the CubeBel-2 Satellite\\[0.5cm]}
+    {\Large\bfseries Daniel Albinger (5183249)\\ Nils Renner (5197659) \\[2cm]}
+    {\Large\bfseries Supervisor\\[0.5cm]}
+    \begin{tabular}{l}
+   Prof. S. Peik
+    \end{tabular}\\[2cm]
+    {\Large\bfseries Abgabe: Datum}\\[2cm]
+    \vfill
+\end{titlepage}
+
+
+\newpage
+
+% Inhaltsverzeichnis ohne Seitenzahl
+\pagenumbering{gobble}  % Keine Seitenzahl auf Inhaltsverzeichnis
+\tableofcontents
+
+\newpage  
+
+% Seitenzahlen beginnen hier im Format „Seite X von Y“
+\pagenumbering{arabic}  
+\setcounter{page}{1}  
+\cfoot{Seite \thepage\ von \pageref{LastPage}}
+
+\section{Introduction}
+
+Establishing a reliable communication link between a Low Earth Orbit (LEO) satellite and a ground station requires a quantitative assessment of all signal gains, propagation losses, and thermal noise contributions along the transmission path. Building on the orbital pass predictions from the first part of the Satellite Tracking Lab, this report presents a worst-case downlink budget analysis for the \textit{CubeBel-2} CubeSat as observed from the ground station in Bremen.
+
+Rather than evaluating equations in isolation, the analysis follows the physical signal path from the spacecraft transmitter through free space to the receiver front-end, mirroring the structure of the calculation model. Each stage introduces the respective input parameters, documents their data sources and practical assumptions, and derives the resulting signal-to-noise ratio ($\mathrm{SNR}$) at the receiver output.
+
+\section{Input Parameters and Data Acquisition}
+
+Before performing the link budget calculations, baseline parameters were gathered from public satellite databases, orbital simulations, course materials and laboratory specifications. Because several subsystem parameters of \textit{CubeBel-2} and the ground station setup are not fully specified in public documentation, engineering estimates had to be incorporated alongside measured or simulated values.
+
+\begin{itemize}
+    \item \textbf{Downlink Frequency and Bandwidth:} According to the SatNOGS database, \textit{CubeBel-2} operates on a UHF downlink frequency of $f = 436.99\,\text{MHz}$. For its $9600\,\text{baud}$ GMSK/FSK telemetry downlink, standard channel bandwidths lie between $12.5\,\text{kHz}$ and $25\,\text{kHz}$. To obtain a conservative noise floor estimate, the upper value of $B = 25\,\text{kHz}$ was selected.
+    \item \textbf{Spacecraft Transmit Power ($\mathrm{EIRP}$):} Since exact transmitter power and onboard antenna gain figures for \textit{CubeBel-2} are not publicly listed, a typical CubeSat equivalent isotropically radiated power of $\mathrm{EIRP} = 2\,\text{W}$ was assumed.
+    \item \textbf{Worst-Case Slant Range:} Using the Skyfield orbital propagation model from Lab Part~1 for the Bremen ground station ($53.07^\circ\,\text{N}$, $8.79^\circ\,\text{E}$), the slant range at the minimum operational elevation angle of $5^\circ$ above the horizon was determined to be $r = 2.03 \times 10^6\,\text{m}$ ($2030.95\,\text{km}$). Evaluating the link at $5^\circ$ elevation captures the maximum free-space distance within a usable pass and therefore defines the worst-case propagation scenario.
+    \item \textbf{Ground Station Antenna and Sky Noise:} Based on the lab assignment specifications ($10\text{--}14\,\text{dBi}$), a conservative receiving antenna gain of $G_r = 10\,\text{dBi}$ was chosen. From the antenna noise temperature charts provided in the course material, an antenna noise temperature of $T_a = 150\,\text{K}$ was read at $437\,\text{MHz}$, in this frequency band, $T_a$ varies only marginally across elevation angles.
+    \item \textbf{Receiver Front-End Losses and LNA:} The Low-Noise Amplifier (LNA) provides a gain of $G_{\mathrm{LNA,dB}} = 20\,\text{dB}$ with a noise figure of $F_{\mathrm{LNA,dB}} = 2\,\text{dB}$, while the bandpass filter introduces an insertion loss of $L_{\mathrm{BP,dB}} = 1\,\text{dB}$. A major practical uncertainty in this setup is the exact attenuation of the coaxial feedline between the antenna and the LNA, as no cable datasheet or VNA measurement was available. Following informal guidance from Prof.~S.~Peik regarding the expected loss of the installed cable run, an attenuation of $L_{\mathrm{kabel,dB}} = 5\,\text{dB}$ was used in the model.
+\end{itemize}
+
+\section{Stage 1: Satellite Transmitter}
+
+The link calculation begins at the spacecraft transmitter. From the carrier frequency $f = 436.99\,\text{MHz}$ and the speed of light $c = 3.00 \times 10^8\,\text{m/s}$, the free-space wavelength is obtained as:
+\begin{equation}
+    \lambda_0 = \frac{c}{f} = \frac{3.00 \times 10^8\,\text{m/s}}{436.99 \times 10^6\,\text{Hz}} \approx 0.6865\,\text{m} \quad (686.51\,\text{mm})
+\end{equation}
+
+Because individual values for the transmitter output power $P_t$ and spacecraft antenna gain $G_t$ are omitted in favor of the combined $\mathrm{EIRP} = 2\,\text{W}$, the radiated power in decibel-watts (needed later for the logarithmic link budget check) is:
+\begin{equation}
+    \mathrm{EIRP}_{\mathrm{dBW}} = 10 \log_{10}(\mathrm{EIRP}) = 10 \log_{10}(2) = 3.01\,\text{dBW}
+\end{equation}
+
+\section{Stage 2: Free-Space Propagation}
+
+As the electromagnetic wave propagates over the worst-case slant range $r = 2.03 \times 10^6\,\text{m}$, spherical spreading reduces the signal level according to the free-space path loss $L_p$:
+\begin{equation}
+    L_p = \frac{1}{\left(\dfrac{\lambda_0}{4 \pi r}\right)^2} = \frac{1}{\left(\dfrac{0.6865\,\text{m}}{4 \pi \cdot 2.03 \times 10^6\,\text{m}}\right)^2} \approx 1.38 \times 10^{15}
+\end{equation}
+%Expressed in decibels, this corresponds to:
+%\begin{equation}
+%    L_{p,\mathrm{dB}} = 10 \log_{10}(L_p) = 151.41\,\text{dB}
+%\end{equation}
+
+At the location of the ground station antenna, the resulting power flux density $S$ is:
+\begin{equation}
+    S = \frac{\mathrm{EIRP}}{4 \pi r^2} = \frac{2\,\text{W}}{4 \pi (2.03 \times 10^6\,\text{m})^2} \approx 38.59 \times 10^{-15}\,\text{W/m}^2
+\end{equation}
+
+\section{Stage 3: Ground Station and Receiver Front-End Cascade}
+
+At the ground station, the receiving antenna converts the incident power flux density into available signal power $P_r$ at the antenna terminals. Converting the antenna gain $G_{r,\mathrm{dBi}} = 10\,\text{dBi}$ into its linear factor $G_r = 10^{10/10} = 10$, the effective antenna aperture $A_e$ and received power $P_r$ are:
+\begin{equation}
+    A_e = \frac{G_r \lambda_0^2}{4\pi} = \frac{10 \cdot (0.6865\,\text{m})^2}{4\pi} \approx 0.375\,\text{m}^2
+\end{equation}
+\begin{equation}
+    P_r = S_i = \mathrm{EIRP} \cdot G_r \cdot \frac{1}{L_p} = 2\,\text{W} \cdot 10 \cdot \frac{1}{1.38 \times 10^{15}} \approx 14.47 \times 10^{-15}\,\text{W}
+\end{equation}
+
+A critical insight of this laboratory exercise is that evaluating the LNA specifications alone ($F_{\mathrm{LNA,dB}} = 2\,\text{dB}$, $G_{\mathrm{LNA,dB}} = 20\,\text{dB}$) would severely overestimate receiver sensitivity. In the actual front-end architecture, the coaxial cable ($L_{\mathrm{kabel,dB}} = 5\,\text{dB}$) and the bandpass filter ($L_{\mathrm{BP,dB}} = 1\,\text{dB}$) are placed ahead of the LNA. Passive lossy components positioned before the first active amplification stage directly attenuate the weak satellite signal while adding thermal noise at the standard reference temperature $T_0 = 290\,\text{K}$.\par
+\medskip
+
+Converting the individual component parameters into linear factors and equivalent noise temperatures yields:
+\begin{align}
+    L_{\mathrm{kabel}} &= 10^{L_{\mathrm{kabel,dB}}/10} = 3.162, & T_{e,\mathrm{kabel}} &= (L_{\mathrm{kabel}} - 1) \cdot 290\,\text{K} = 627.06\,\text{K} \\
+    L_{\mathrm{BP}} &= 10^{L_{\mathrm{BP,dB}}/10} = 1.259, & T_{e,\mathrm{BP}} &= (L_{\mathrm{BP}} - 1) \cdot 290\,\text{K} = 75.09\,\text{K} \\
+    F_{\mathrm{LNA}} &= 10^{F_{\mathrm{LNA,dB}}/10} = 1.585, & T_{e,\mathrm{LNA}} &= (F_{\mathrm{LNA}} - 1) \cdot 290\,\text{K} = 169.62\,\text{K}
+\end{align}
+
+Using Friis' formula for cascaded stages, the total front-end gain $G_{\mathrm{tot}}$, overall noise factor $F_{\mathrm{tot}}$, and equivalent receiver noise temperature $T_{e,\mathrm{tot}}$ are calculated as:
+\begin{align}
+    G_{\mathrm{tot,dB}} &= G_{\mathrm{LNA,dB}} - L_{\mathrm{BP,dB}} - L_{\mathrm{kabel,dB}} = 20\,\text{dB} - 1\,\text{dB} - 5\,\text{dB} = 14.0\,\text{dB}, \nonumber \\
+    G_{\mathrm{tot}} &= 10^{G_{\mathrm{tot,dB}}/10} = 25.12
+\end{align}
+\begin{align}
+    F_{\mathrm{tot}} &= L_{\mathrm{kabel}} + \frac{L_{\mathrm{BP}} - 1}{10^{-L_{\mathrm{kabel,dB}}/10}} + \frac{F_{\mathrm{LNA}} - 1}{10^{-L_{\mathrm{kabel,dB}}/10} \cdot 10^{-L_{\mathrm{BP,dB}}/10}} = 6.31 \\
+    F_{\mathrm{tot,dB}} &= 10 \log_{10}(F_{\mathrm{tot}}) = 8.0\,\text{dB}
+\end{align}
+\begin{equation}
+    T_{e,\mathrm{tot}} = T_{e,\mathrm{kabel}} + \frac{T_{e,\mathrm{BP}}}{10^{-L_{\mathrm{kabel,dB}}/10}} + \frac{T_{e,\mathrm{LNA}}}{10^{-L_{\mathrm{kabel,dB}}/10} \cdot 10^{-L_{\mathrm{BP,dB}}/10}} = 1539.78\,\text{K}
+\end{equation}
+
+Thus, the $6\,\text{dB}$ combined passive loss before the LNA raises the overall system noise figure from $2.0\,\text{dB}$ to $8.0\,\text{dB}$. Combining $T_{e,\mathrm{tot}}$ with the antenna noise temperature $T_a = 150\,\text{K}$ gives the ground station figure of merit $G/T$:
+\begin{equation}
+    \frac{G}{T} = \frac{G_r}{T_a + T_{e,\mathrm{tot}}} = \frac{10}{150\,\text{K} + 1539.78\,\text{K}} \approx 0.00592\,\text{K}^{-1} \quad \left(-22.28\,\text{dB/K}\right)
+\end{equation}
+
+\section{Stage 4: System Noise and Output SNR}
+
+With Boltzmann's constant $k = 1.38 \times 10^{-23}\,\text{J/K}$ and the receiver bandwidth $B = 25\,\text{kHz}$, the thermal noise power at the antenna terminals ($N_i$) and at the receiver front-end output ($N_o$) are:
+\begin{equation}
+    N_i = k \cdot T_a \cdot B = 51.75 \times 10^{-18}\,\text{W}
+\end{equation}
+\begin{equation}
+    N_o = G_{\mathrm{tot}} \cdot k \cdot (T_{e,\mathrm{tot}} + T_a) \cdot B = 14.64 \times 10^{-15}\,\text{W}
+\end{equation}
+
+Comparing signal and noise powers yields an input signal-to-noise ratio of:
+\begin{equation}
+    \mathrm{SNR}_i = \frac{P_r}{N_i} = \frac{14.47 \times 10^{-15}\,\text{W}}{51.75 \times 10^{-18}\,\text{W}} = 279.64 \quad (24.47\,\text{dB})
+\end{equation}
+and an output signal-to-noise ratio of:
+\begin{equation}
+    \mathrm{SNR}_o = \frac{\mathrm{EIRP} \cdot G_r \cdot \left(\dfrac{\lambda_0}{4\pi r}\right)^2}{k \cdot (T_a + T_{e,\mathrm{tot}}) \cdot B} = 24.82 \quad (13.95\,\text{dB})
+\end{equation}
+
+As a consistency check, the logarithmic link budget equation confirms the exact same result:
+\begin{align}
+    \mathrm{SNR}_{o,\mathrm{dB}} &= \mathrm{EIRP}_{\mathrm{dBW}} + \left(\frac{G}{T}\right)_{\mathrm{dB/K}} - L_{p,\mathrm{dB}} - k_{\mathrm{dB}} - B_{\mathrm{dBHz}} \nonumber \\
+    &= 3.01\,\text{dBW} + (-22.28\,\text{dB/K}) - 151.41\,\text{dB} \nonumber \\
+    &\quad - (-228.60\,\text{dBW/(K}\cdot\text{Hz)}) - 43.98\,\text{dBHz} \nonumber \\
+    &= 13.95\,\text{dB}
+\end{align}
+
+\section{Summary and Discussion}
+
+Table~\ref{tab:link_budget_summary} summarizes all parameters and calculated results for the \textit{CubeBel-2} downlink at $5^\circ$ elevation.
+
+\begin{table}[H]
+\centering
+\caption{Summary of the worst-case downlink budget for \textit{CubeBel-2}}
+\label{tab:link_budget_summary}
+\begin{tabularx}{\textwidth}{l X c r l}
+\toprule
+\textbf{Section} & \textbf{Description} & \textbf{Quantity} & \textbf{Value} & \textbf{Unit} \\
+\midrule
+Transmitter & Equivalent Isotropically Radiated Power & $\mathrm{EIRP}$ & $2.00$ & $\text{W}$ \\
+            & $\mathrm{EIRP}$ (logarithmic) & $\mathrm{EIRP}_{\mathrm{dBW}}$ & $3.01$ & $\text{dBW}$ \\
+            & Downlink Frequency & $f$ & $436.99$ & $\text{MHz}$ \\
+            & Free-Space Wavelength & $\lambda_0$ & $0.6865$ & $\text{m}$ \\
+            & Channel Bandwidth & $B$ & $25.00$ & $\text{kHz}$ \\
+\midrule
+Free Space  & Slant Range ($5^\circ$ Elevation) & $r$ & $2.03 \times 10^6$ & $\text{m}$ \\
+            & Free-Space Path Loss (linear) & $L_p$ & $1.38 \times 10^{15}$ & -- \\
+            & Free-Space Path Loss (dB) & $L_{p,\mathrm{dB}}$ & $151.41$ & $\text{dB}$ \\
+            & Power Flux Density & $S$ & $38.59 \times 10^{-15}$ & $\text{W/m}^2$ \\
+\midrule
+Ground St.  & Antenna Gain & $G_r$ & $10.00$ ($10.0$) & -- ($\text{dBi}$) \\
+            & Effective Aperture & $A_e$ & $0.375$ & $\text{m}^2$ \\
+            & Received Power & $P_r$ & $14.47 \times 10^{-15}$ & $\text{W}$ \\
+            & Antenna Noise Temperature & $T_a$ & $150.00$ & $\text{K}$ \\
+            & Cable Attenuation & $L_{\mathrm{kabel}}$ & $3.162$ ($5.0$) & -- ($\text{dB}$) \\
+            & Bandpass Filter Loss & $L_{\mathrm{BP}}$ & $1.259$ ($1.0$) & -- ($\text{dB}$) \\
+            & LNA Gain & $G_{\mathrm{LNA}}$ & $100.00$ ($20.0$) & -- ($\text{dB}$) \\
+            & LNA Noise Figure & $F_{\mathrm{LNA}}$ & $1.585$ ($2.0$) & -- ($\text{dB}$) \\
+            & Total Receiver Gain & $G_{\mathrm{tot}}$ & $25.12$ ($14.0$) & -- ($\text{dB}$) \\
+            & Total Receiver Noise Figure & $F_{\mathrm{tot}}$ & $6.31$ ($8.0$) & -- ($\text{dB}$) \\
+            & Equivalent Receiver Noise Temperature & $T_{e,\mathrm{tot}}$ & $1539.78$ & $\text{K}$ \\
+            & Figure of Merit & $G/T$ & $-22.28$ & $\text{dB/K}$ \\
+\midrule
+System      & Input Noise Power & $N_i$ & $51.75 \times 10^{-18}$ & $\text{W}$ \\
+            & Output Noise Power & $N_o$ & $14.64 \times 10^{-15}$ & $\text{W}$ \\
+            & Input Signal-to-Noise Ratio & $\mathrm{SNR}_i$ & $24.47$ & $\text{dB}$ \\
+            & Output Signal-to-Noise Ratio & $\mathrm{SNR}_o$ & $13.95$ & $\text{dB}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Even under worst-case geometric conditions at $5^\circ$ elevation ($r = 2030.95\,\text{km}$) and with $6\,\text{dB}$ of passive front-end losses preceding the LNA, the system achieves an output signal-to-noise ratio of $\mathrm{SNR}_o = 13.95\,\text{dB}$.\par
+\medskip
+
+Nevertheless, the model highlights a key area for improvement. Because the $5\,\text{dB}$ coaxial cable loss is based on an informal estimate rather than a direct measurement, any additional attenuation (e.g., from aged connectors or longer cable runs) translates into a reduction of $\mathrm{SNR}_o$. Mounting the LNA directly at the antenna feedpoint would substantially reduce $T_{e,\mathrm{tot}}$ and increase the link margin.
+
+
+\end{document}
